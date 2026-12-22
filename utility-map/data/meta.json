@@ -1,0 +1,47 @@
+{
+ "snapshot": "2026-12-21",
+ "origin": [
+  -95.4,
+  29.735
+ ],
+ "bbox": [
+  -95.4,
+  29.735,
+  -95.35,
+  29.77
+ ],
+ "materials": {
+  "PVC": "Polyvinyl Chloride",
+  "CI": "Cast Iron",
+  "DIP": "Ductile Iron Pipe",
+  "UNK": "Unknown",
+  "AC": "Asbestos Cement",
+  "COP": "Copper",
+  "STL": "Steel",
+  "GP": "Galvanized Pipe",
+  "PCCP": "Pre-stressed Concrete Cylinder Pipe",
+  "CP": "Concrete (Non-Reinforced)",
+  "RCP": "Reinforced Concrete",
+  "BR": "Brick",
+  "ABS": "Acrylonitrile Butadiene Styrene",
+  "PE": "Polyethylene",
+  "RPM": "Reinforced Plastic Pipe (Truss Pipe)",
+  "VCP": "Vitrified Clay Pipe",
+  "CIPP": "Cured in Place Pipe",
+  "HDPE": "High Density Polyethylene",
+  "FRP": "Fiberglass Reinforced Pipe",
+  "MRC": "Monolithic Reinforced Concrete",
+  "SP": "Steel",
+  "CMP": "Corrugated Metal",
+  "OTH": "Other",
+  "CONC": "Concrete",
+  "Clay or Concrete Brick": "Clay or Concrete Brick"
+ },
+ "sources": {
+  "water": "HW/WaterUNPublic layer 4 and 1",
+  "sewer": "HW/WastewaterUNPublic layer 4 and 3",
+  "storm": "TDO/StormwaterUtilities layer 18 and 13",
+  "streets": "DIR/LandbaseandRoads_gx layer 9",
+  "lots": "DIR/LandbaseandRoads_gx layer 6 (HCAD parcels, tax year 2024)"
+ }
+}

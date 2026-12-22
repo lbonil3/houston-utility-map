@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Houston utility map 3D</title>
+<meta name="claude:search" content="A 3D map of central Houston that you fly through like a game: raised terrain, buildings at their real heights, roads, property lots, and water, sewer and storm drain pipes from saved City of Houston records and USGS lidar. Drag to glide, pinch to zoom, twist and tilt with two fingers, switch to a see-through underground view where the pipes glow below the ground, and ride along a pipe. Search an address or street, save places, go back to the last thing you tapped, and open a site report for any lot. A 3D city viewer, digital twin style, and an alternative to the city's GIMS and GeoLink utility viewer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app" data-snap="peek">
+  <canvas id="gl" tabindex="0" aria-label="3D map of buildings, roads, pipes, property lots and terrain. Drag to move, pinch or scroll to zoom, use two fingers to turn and tilt, tap anything for details. Keys: W A S D to move, Q and E to turn, R and F to tilt, plus and minus to zoom."></canvas>
+  <canvas id="labels" aria-hidden="true"></canvas>
+  <div id="loadbar" aria-hidden="true"></div>
+
+  <div class="brand glass" aria-label="Houston utility map, 3D">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 17c3-5 5-1 8-4s3-7 10-7"/><path d="M3 21c4-4 6-1 9-3s4-5 9-6" opacity=".45"/><circle cx="11" cy="13" r="2.2" fill="currentColor" stroke="none"/></svg>
+    <span>Houston utility map</span><b>3D</b>
+  </div>
+  <p id="hint" class="glass" role="status" hidden></p>
+
+  <div class="stack" id="stack" role="group" aria-label="Map controls">
+    <button id="b-compass" class="glass" aria-label="Face north">
+      <svg id="needle" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3.6 9H8.4z" fill="var(--storm)"/><path d="M12 21l-3.6-9h7.2z" fill="currentColor" opacity=".45"/></svg>
+    </button>
+    <button id="b-tilt" class="glass" aria-label="Switch between a tilted and a top-down view">2D</button>
+    <button id="b-under" class="glass" aria-pressed="false" aria-label="See below ground">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 8h18"/><path d="M5 14h8a3 3 0 0 1 3 3v3" stroke-width="2.6"/><path d="M8 8V5M16 8V4" opacity=".5"/></svg>
+    </button>
+    <button id="b-layers" class="glass" aria-label="Layers">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 5-9 5-9-5z"/><path d="M3 14l9 5 9-5" opacity=".55"/></svg>
+    </button>
+  </div>
+
+  <section id="sheet" class="sheet" data-view="home" aria-label="Search, places and details">
+    <div class="grab" id="grab" aria-hidden="true"></div>
+    <div id="sheet-head">
+      <div class="head-home">
+        <button class="ibtn" id="back-home" data-act="back" hidden aria-label="Back to the last place"><span aria-hidden="true">←</span></button>
+        <div class="search" role="search">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>
+          <input id="q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Search an address or street" aria-label="Search an address or street" aria-controls="sheet-body">
+        </div>
+      </div>
+      <div class="head-detail" id="head-detail"></div>
+    </div>
+    <div id="sheet-body"></div>
+  </section>
+
+  <section id="report" role="dialog" aria-modal="true" aria-labelledby="rp-title" hidden>
+    <header class="rp-top">
+      <button id="rp-back" class="rp-btn" aria-label="Back to the map"><span aria-hidden="true">←</span> Map</button>
+      <div class="rp-actions">
+        <button id="rp-copy" class="rp-btn" disabled>Copy text</button>
+        <button id="rp-pdf" class="rp-btn primary" disabled hidden>Save PDF</button>
+      </div>
+    </header>
+    <div class="rp-scroll" id="rp-scroll"><article class="rp-page" id="rp-page"></article></div>
+  </section>
+
+  <div id="status" role="status">Loading the city…</div>
+
+  <dialog id="info" aria-labelledby="info-title">
+    <div class="info-in">
+      <button id="info-close" aria-label="Close">×</button>
+      <h2 id="info-title">About this map</h2>
+      <p>A saved copy of public records for central Houston: Downtown, Midtown and part of Montrose, drawn in 3D. It does not update on its own.</p>
+      <h3 class="eyebrow">Getting around</h3>
+      <ul>
+        <li><b>Touch:</b> drag to move, pinch to zoom, twist two fingers to turn, slide two fingers up or down to tilt.</li>
+        <li><b>Mouse:</b> drag to move, right-drag to turn and tilt, scroll to zoom.</li>
+        <li><b>Keys:</b> W A S D or the arrows to move, Q and E to turn, R and F to tilt, + and − to zoom.</li>
+      </ul>
+      <h3 class="eyebrow">What you are looking at</h3>
+      <ul>
+        <li><b>Water and sewer</b> come from Houston Public Works, saved Dec 21, 2026. <b>Storm drains</b> were last edited in July 2024.</li>
+        <li><b>Buildings</b> are the city's copy of building models made from 2018 lidar. Anything built since is missing, and roofs are drawn flat.</li>
+        <li><b>Roads</b> are city centre lines, drawn at a typical width for their class. Elevated freeways sit on the ground.</li>
+        <li><b>Lots</b> are Harris Central Appraisal District parcels for tax year 2024. Owner names and values are left out.</li>
+        <li><b>Terrain</b> is bare ground from 2024 USGS lidar, in feet above NAVD88. Its height is stretched so Houston's gentle slopes show.</li>
+        <li><b>Below ground:</b> pipe depths are for illustration only. Water is drawn shallowest, then storm, then sewer. Pipe sizes are also enlarged.</li>
+      </ul>
+      <p class="warn"><b>Reference only.</b> Positions are approximate and not survey grade. Call 811 before digging.</p>
+    </div>
+  </dialog>
+</div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

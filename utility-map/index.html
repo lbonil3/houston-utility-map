@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Houston utility map</title>
+<meta name="claude:search" content="An interactive map of water, sewer and storm drain pipes, property lots and ground elevation in central Houston, drawn from saved City of Houston records and USGS lidar. Search a street or address, switch layers and a shaded terrain layer on and off, and tap a pipe, hydrant, manhole, inlet or property for details. Any lot opens a one-page site report with a site plan, the nearest utility mains, ground elevation, FEMA flood zone, easements and nearby city work, which can be saved as a PDF. A fast, phone-friendly alternative to the city's GIMS and GeoLink utility viewer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="map" tabindex="0" aria-label="Map of pipes, property lots and terrain. Drag to move, pinch or scroll to zoom, tap anything for details."></canvas>
+  <div id="loadbar" aria-hidden="true"></div>
+
+  <header class="top glass">
+    <div class="brand" aria-label="Houston utility map">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 17c3-5 5-1 8-4s3-7 10-7"/><path d="M3 21c4-4 6-1 9-3s4-5 9-6" opacity=".45"/><circle cx="11" cy="13" r="2.2" fill="currentColor" stroke="none"/></svg>
+      <span>Houston utility map</span>
+    </div>
+    <div class="search" role="search">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search an address or street"
+             aria-label="Search an address or street" aria-controls="results" aria-expanded="false" role="combobox">
+      <ul id="results" role="listbox" hidden></ul>
+    </div>
+    <button id="about" class="icon-btn" aria-label="About this map and its data">i</button>
+  </header>
+
+  <div class="chips" role="group" aria-label="Layers">
+    <button class="chip glass" id="layer-water" data-layer="water" aria-pressed="true" style="--c:var(--water)"><span class="sw"></span><span>Water</span></button>
+    <button class="chip glass" id="layer-sewer" data-layer="sewer" aria-pressed="true" style="--c:var(--sewer)"><span class="sw"></span><span>Sewer</span></button>
+    <button class="chip glass" id="layer-storm" data-layer="storm" aria-pressed="true" style="--c:var(--storm)"><span class="sw"></span><span>Storm</span></button>
+    <button class="chip glass" id="layer-lots" data-layer="lots" aria-pressed="true"><span class="sw"></span><span>Lots</span></button>
+    <button class="chip glass" id="layer-terrain" data-layer="terrain" aria-pressed="true"><span class="sw"></span><span>Terrain</span></button>
+  </div>
+
+  <aside id="card" aria-live="polite" aria-label="Details"></aside>
+
+  <div class="dock left">
+    <section id="ground" class="glass" aria-label="Ground elevation" hidden>
+      <button id="ground-toggle" aria-expanded="false" aria-controls="ground-more" title="Terrain options">
+        <span class="eyebrow">Ground<b id="ground-where">at crosshair</b></span>
+        <span class="big"><span id="ground-val">–</span><small>ft</small></span>
+      </button>
+      <div class="ramp" id="ramp" aria-hidden="true"><i id="ramp-mark"></i></div>
+      <div class="ticks" id="ramp-ticks" aria-hidden="true"></div>
+      <div id="ground-more" hidden>
+        <label class="opt" for="opt-contours"><span>Contour lines, 1 ft</span><input type="checkbox" id="opt-contours" checked></label>
+        <label class="opt" for="opt-strength"><span>Opacity</span><input type="range" id="opt-strength" min="20" max="100" step="5" value="100"></label>
+        <p class="fine">Bare ground from 2024 USGS lidar, in feet above NAVD88. Darker is lower.</p>
+      </div>
+    </section>
+    <div id="scale" aria-hidden="true"><span></span><i></i></div>
+  </div>
+  <div class="dock right">
+    <div class="zoom glass">
+      <button id="zin" aria-label="Zoom in">+</button>
+      <button id="zout" aria-label="Zoom out">&minus;</button>
+      <button id="fit" class="fit" aria-label="Show the whole sample area">All</button>
+    </div>
+  </div>
+  <p id="credit">Reference only, not survey grade. Call 811 before digging.</p>
+
+  <dialog id="info" aria-labelledby="info-title">
+    <div class="info-in">
+      <button id="info-close" aria-label="Close">×</button>
+      <h2 id="info-title">About this map</h2>
+      <p>A saved copy of public records for central Houston: Downtown, Midtown and part of Montrose. It does not update on its own.</p>
+      <h3 class="eyebrow">What you are looking at</h3>
+      <ul>
+        <li><b>Water and sewer</b> come from Houston Public Works, saved Dec 21, 2026.</li>
+        <li><b>Storm drains</b> come from Houston Public Works. The mains were last edited in July 2024.</li>
+        <li><b>Lots</b> are Harris Central Appraisal District parcels for tax year 2024, as published by the city. Owner names and values are left out.</li>
+        <li><b>Terrain</b> is the USGS 3DEP one-meter elevation model, from lidar flown February 2024 to January 2025. Heights are feet above NAVD88.</li>
+        <li><b>Site reports</b> add FEMA flood zones, city-mapped easements, capital projects, street closure permits and districts, all from City of Houston map services saved Dec 21, 2026. Tap a lot, then Site report.</li>
+      </ul>
+      <h3 class="eyebrow">How to read the ground</h3>
+      <ul>
+        <li>The terrain shows bare ground. Buildings and bridges are removed, so the surface under a building is filled in from the ground around it.</li>
+        <li>A lot's elevation is the ground inside its outline, not the floor of the building on it.</li>
+        <li>Pipe depths in city records may use an older height reference than the lidar, so compare them with care.</li>
+      </ul>
+      <p class="warn"><b>Reference only.</b> Positions are approximate and not survey grade. Verify in the field and call 811 before digging.</p>
+    </div>
+  </dialog>
+
+  <section id="report" role="dialog" aria-modal="true" aria-labelledby="rp-title" hidden>
+    <header class="rp-top">
+      <button id="rp-back" class="rp-btn" aria-label="Back to the map"><span aria-hidden="true">←</span> Map</button>
+      <div class="rp-actions">
+        <button id="rp-copy" class="rp-btn" disabled>Copy text</button>
+        <button id="rp-pdf" class="rp-btn primary" disabled hidden>Save PDF</button>
+      </div>
+    </header>
+    <div class="rp-scroll" id="rp-scroll"><article class="rp-page" id="rp-page"></article></div>
+  </section>
+
+  <div id="status">Loading pipes and streets…</div>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
