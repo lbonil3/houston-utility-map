@@ -233,6 +233,11 @@ function setView(v, keepSnap) {
 
 // home: search, saved places, recent places
 let matches = [], active = -1;
+// On a regular website the flat map sits in the folder next door, and a link to it shows up. Inside Claude each map is a page
+// of its own, so nothing is looked for there.
+let flatUrl = null;
+if ((() => { try { return window.top === window.self && !/claude|anthropic/i.test(location.hostname); } catch { return false; } })())
+  fetch('../utility-map/index.html', { method: 'HEAD' }).then(r => { if (r.ok) { flatUrl = '../utility-map/'; if (ready && view === 'home' && q.value.trim().length < 2) renderHome(); } }).catch(() => {});
 const placeRow = (p, star) => `<li class="has-btn"><button class="pl-btn" data-act="go" data-key="${esc(p.key)}"><i class="pl-ico${star ? ' star' : ''}" aria-hidden="true">${star ? '★' : '↺'}</i><span class="pl-text"><span class="pl-main">${esc(p.label)}</span><span class="pl-sub">${esc(p.sub || '')}</span></span></button></li>`;
 function renderHome() {
   $('back-home').hidden = !trail.length;
@@ -251,7 +256,7 @@ function renderHome() {
     ${saved.length ? `<h3 class="eyebrow sec">Saved</h3><ul class="places">${saved.map(p => placeRow(p, true)).join('')}</ul>` : ''}
     ${rec.length ? `<h3 class="eyebrow sec">Recent</h3><ul class="places">${rec.map(p => placeRow(p, false)).join('')}</ul>` : ''}
     ${!saved.length && !rec.length ? `<p class="fine" style="margin-top:6px">Tap a building, a lot or a pipe to see what the city has on it. Places you open show up here, and the star keeps them. Saved places stay on this device.</p>` : ''}
-    <div class="home-links"><button data-act="layers">Layers</button><button data-act="fit">Whole area</button><button data-act="about">About</button></div>`;
+    <div class="home-links"><button data-act="layers">Layers</button><button data-act="fit">Whole area</button><button data-act="about">About</button>${flatUrl ? `<a href="${flatUrl}">Flat map</a>` : ''}</div>`;
 }
 q.addEventListener('input', () => { if (view !== 'home') setView('home', true); else renderHome(); });
 q.addEventListener('focus', () => { if (view !== 'home') setView('home', true); if (!wide()) setSnap('full'); });

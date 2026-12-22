@@ -3,6 +3,10 @@
 Two map viewers for City of Houston utility records, built as an alternative to the city's GIMS / GeoLink viewer.
 Both are plain HTML, CSS and JavaScript. There is no build step and no map library.
 
+**Live site: https://lbonil3.github.io/houston-utility-map/** It opens the 3D map, and each map links to the other.
+
+This is an independent project, not a City of Houston service.
+
 | Folder | What it is |
 | --- | --- |
 | `utility-map/` | The flat map. Water, sewer and storm drain lines, property lots, terrain shading with 1 ft contours, and a site report for any lot (nearest mains, ground, flood zone, easements, work nearby) that can be saved as a PDF. Drawn on a 2D canvas. |
@@ -19,8 +23,12 @@ python3 -m http.server 8000
 
 Then open http://localhost:8000. The 3D map needs a browser with WebGL2.
 
-Both pages were written to run as Claude artifacts and also run anywhere else, with one difference: the site report's
-Save PDF button uses a download bridge that only an artifact has, so outside of one the button stays hidden.
+The website is served by GitHub Pages straight from the `main` branch. `index.html` at the top sends visitors to the 3D map,
+and `.nojekyll` tells Pages to serve the files as they are.
+
+Both pages also run as Claude artifacts. There the site report's Save PDF goes through the artifact's download permission,
+and the links between the two maps stay hidden because each map is a page of its own. On a regular website the PDF is saved
+with the browser's own download.
 Fonts (Barlow, IBM Plex Mono) come from Google Fonts and fall back to system fonts when that is unreachable.
 
 ## The data

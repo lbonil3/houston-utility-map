@@ -79,6 +79,7 @@ canvas#map.dragging { cursor: grabbing; }
 .icon-btn { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 10px; background: transparent;
   font: 600 17px/1 var(--font-num); }
 .icon-btn:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+a.icon-btn { color: inherit; text-decoration: none; font: 700 12.5px/1 var(--font-display); letter-spacing: .06em; }
 #results { position: absolute; left: -5px; right: -49px; top: 50px; margin: 0; padding: 5px; list-style: none; border-radius: var(--r);
   background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); max-height: 46vh; overflow-y: auto; }
 #results li { padding: 9px 10px; border-radius: 9px; cursor: pointer; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }

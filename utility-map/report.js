@@ -876,7 +876,16 @@ export function initReport(api) {
     }
     btn.disabled = false;
   });
-  // saving files is a permission the page may or may not have; the button appears only when it does
+  // Inside Claude, saving files is a permission the page may or may not have, and the button appears only when it does.
+  // As a regular website (the page is its own window, on its own address) the browser's own download does the job.
+  if ((() => { try { return window.top === window.self && !/claude|anthropic/i.test(location.hostname); } catch { return false; } })()) {
+    downloads = { save({ filename, data }) {
+      const url = URL.createObjectURL(data), a = document.createElement('a');
+      a.href = url; a.download = filename; document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } };
+    $('rp-pdf').hidden = false;
+  }
   const askDownloads = tries => {
     const c = window.claude;
     if (c && typeof c.use === 'function') c.use('downloads').then(d => { downloads = d; if (d) $('rp-pdf').hidden = false; }).catch(() => {});

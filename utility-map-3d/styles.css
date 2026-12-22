@@ -256,8 +256,10 @@ canvas#labels { pointer-events: none; }
 .chips button i.star { color: color-mix(in srgb, var(--select) 70%, var(--ink)); }
 .chips button:active { background: color-mix(in srgb, var(--ink) 8%, transparent); }
 .home-links { display: flex; gap: 8px; margin-top: 16px; }
-.home-links button, .row-btn { height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; background: transparent; font-weight: 500; }
-.home-links button:hover, .row-btn:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.home-links { flex-wrap: wrap; }
+.home-links button, .home-links a, .row-btn { height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; background: transparent; font-weight: 500; }
+.home-links a { display: inline-flex; align-items: center; color: inherit; text-decoration: none; }
+.home-links button:hover, .home-links a:hover, .row-btn:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
 
 #sheet-body dl { display: grid; grid-template-columns: auto 1fr; gap: 0; margin: 0; }
 #sheet-body dt, #sheet-body dd { padding: 8px 0; border-top: 1px solid var(--line); }

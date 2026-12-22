@@ -750,6 +750,10 @@ $('opt-contours').onchange = e => { opts.contours = e.target.checked; invalidate
 $('opt-strength').oninput = e => { opts.strength = e.target.value / 100; invalidate(true); };
 const info = $('info');
 $('about').onclick = () => info.showModal();
+// On a regular website the 3D map sits in the folder next door, and a link to it shows up. Inside Claude each map is a page
+// of its own, so nothing is looked for there.
+if ((() => { try { return window.top === window.self && !/claude|anthropic/i.test(location.hostname); } catch { return false; } })())
+  fetch('../utility-map-3d/index.html', { method: 'HEAD' }).then(r => { if (r.ok) $('to-3d').hidden = false; }).catch(() => {});
 $('info-close').onclick = () => info.close();
 info.addEventListener('click', e => { if (e.target === info) info.close(); });
 

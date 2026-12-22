@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Houston utility map</title>
+<meta name="description" content="A 3D map of central Houston's water, sewer and storm drain lines, with buildings, property lots and terrain, drawn from saved public records. An independent project, not a City of Houston service.">
+<meta http-equiv="refresh" content="0; url=utility-map-3d/">
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; font: 16px/1.5 system-ui, sans-serif; background: #e6eaee; color: #0f1a24; }
+  p { margin: 24px; text-align: center; }
+  a { color: inherit; }
+  @media (prefers-color-scheme: dark) { body { background: #0d1318; color: #e9eef2; } }
+</style>
+</head>
+<body>
+<!-- The front door: it sends visitors straight to the 3D map. The flat map is one folder over. -->
+<p>Opening the <a href="utility-map-3d/">3D map</a>. There is also a <a href="utility-map/">flat map</a>.</p>
+<script>location.replace('utility-map-3d/' + location.search + location.hash);</script>
+</body>
+</html>
